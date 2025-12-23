@@ -9,12 +9,7 @@ class Supplier extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'nama',
-        'alamat',
-        'telepon',
-        'email',
-    ];
+    protected $fillable = ['nama', 'telepon', 'email', 'alamat'];
 
     public function spareparts()
     {

@@ -12,11 +12,11 @@ class Delivery extends Model
     protected $fillable = [
         'kode',
         'tanggal',
-        'origin_id',
-        'destination_id',
+        'depot_id',
         'driver_id',
         'status',
         'catatan',
+        'optimal_route',
         'total_jarak',
         'estimasi_waktu',
     ];
@@ -24,16 +24,12 @@ class Delivery extends Model
     protected $casts = [
         'tanggal' => 'date',
         'total_jarak' => 'decimal:2',
+        'optimal_route' => 'array',
     ];
 
-    public function origin()
+    public function depot()
     {
-        return $this->belongsTo(Location::class, 'origin_id');
-    }
-
-    public function destination()
-    {
-        return $this->belongsTo(Location::class, 'destination_id');
+        return $this->belongsTo(Depot::class);
     }
 
     public function driver()
@@ -44,6 +40,18 @@ class Delivery extends Model
     public function items()
     {
         return $this->hasMany(DeliveryItem::class);
+    }
+
+    // Get unique customers in this delivery
+    public function getCustomersAttribute()
+    {
+        return Customer::whereIn('id', $this->items->pluck('customer_id')->unique())->get();
+    }
+
+    // Get items grouped by customer
+    public function getItemsByCustomerAttribute()
+    {
+        return $this->items->groupBy('customer_id');
     }
 
     // Generate unique delivery code
@@ -64,5 +72,11 @@ class Delivery extends Model
             'cancelled' => 'danger',
             default => 'secondary',
         };
+    }
+
+    // Get total for a specific customer
+    public function getTotalForCustomer($customerId)
+    {
+        return $this->items->where('customer_id', $customerId)->sum(fn($item) => $item->subtotal);
     }
 }

@@ -8,19 +8,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('locations', function (Blueprint $table) {
+        Schema::create('customers', function (Blueprint $table) {
             $table->id();
-            $table->string('nama');
-            $table->text('alamat')->nullable();
+            $table->string('nama', 100);
+            $table->string('telepon', 20)->nullable();
+            $table->string('email', 100)->nullable();
+            $table->text('alamat');
             $table->decimal('latitude', 10, 8)->nullable();
             $table->decimal('longitude', 11, 8)->nullable();
-            $table->enum('tipe', ['depot', 'customer'])->default('customer');
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('locations');
+        Schema::dropIfExists('customers');
     }
 };

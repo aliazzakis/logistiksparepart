@@ -549,6 +549,14 @@
                     <span>Supplier</span>
                 </a>
             </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Customer</div>
+                <a href="{{ route('customers.index') }}" class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                    <i class="fas fa-users"></i>
+                    <span>Customer</span>
+                </a>
+            </div>
             @endif
 
             <div class="nav-section">
@@ -562,16 +570,8 @@
             @if(auth()->user()->isAdmin())
             <div class="nav-section">
                 <div class="nav-section-title">Pengaturan</div>
-                <a href="{{ route('locations.index') }}" class="nav-link {{ request()->routeIs('locations.*') ? 'active' : '' }}">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Lokasi</span>
-                </a>
-                <a href="{{ route('routes.index') }}" class="nav-link {{ request()->routeIs('routes.*') ? 'active' : '' }}">
-                    <i class="fas fa-route"></i>
-                    <span>Rute</span>
-                </a>
                 <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                    <i class="fas fa-users"></i>
+                    <i class="fas fa-user-cog"></i>
                     <span>Users</span>
                 </a>
             </div>

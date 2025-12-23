@@ -11,8 +11,10 @@ return new class extends Migration
         Schema::create('delivery_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('delivery_id')->constrained('deliveries')->onDelete('cascade');
+            $table->foreignId('customer_id')->constrained('customers')->onDelete('cascade');
             $table->foreignId('sparepart_id')->constrained('spareparts')->onDelete('cascade');
-            $table->integer('qty')->default(1);
+            $table->integer('qty');
+            $table->decimal('harga_satuan', 12, 2);
             $table->timestamps();
         });
     }

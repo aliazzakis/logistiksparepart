@@ -2,128 +2,109 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\Supplier;
 use App\Models\Sparepart;
-use App\Models\Location;
+use App\Models\Customer;
+use App\Models\Depot;
 use App\Models\Route;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create default users with different roles
-        User::create([
-            'name' => 'Administrator',
-            'email' => 'admin@logistik.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
+        // Users
+        User::create(['name' => 'Administrator', 'email' => 'admin@logistik.com', 'password' => Hash::make('password'), 'role' => 'admin']);
+        User::create(['name' => 'Staff Gudang', 'email' => 'staff@logistik.com', 'password' => Hash::make('password'), 'role' => 'staff']);
+        User::create(['name' => 'Budi Driver', 'email' => 'driver@logistik.com', 'password' => Hash::make('password'), 'role' => 'driver']);
+        User::create(['name' => 'Andi Driver', 'email' => 'driver2@logistik.com', 'password' => Hash::make('password'), 'role' => 'driver']);
+
+        // Suppliers
+        Supplier::create(['nama' => 'PT. Astra Otoparts', 'telepon' => '021-12345678', 'email' => 'sales@astra.com', 'alamat' => 'Jakarta']);
+        Supplier::create(['nama' => 'CV. Maju Jaya Parts', 'telepon' => '022-87654321', 'email' => 'info@majujaya.com', 'alamat' => 'Bandung']);
+        Supplier::create(['nama' => 'UD. Berkah Motor', 'telepon' => '024-11223344', 'email' => 'berkah@motor.com', 'alamat' => 'Semarang']);
+
+        // Spareparts
+        Sparepart::create(['kode' => 'SP001', 'nama' => 'Kampas Rem Depan', 'kategori' => 'Rem', 'stok' => 100, 'harga' => 150000, 'supplier_id' => 1]);
+        Sparepart::create(['kode' => 'SP002', 'nama' => 'Kampas Rem Belakang', 'kategori' => 'Rem', 'stok' => 85, 'harga' => 120000, 'supplier_id' => 1]);
+        Sparepart::create(['kode' => 'SP003', 'nama' => 'Filter Oli', 'kategori' => 'Filter', 'stok' => 200, 'harga' => 45000, 'supplier_id' => 2]);
+        Sparepart::create(['kode' => 'SP004', 'nama' => 'Filter Udara', 'kategori' => 'Filter', 'stok' => 150, 'harga' => 65000, 'supplier_id' => 2]);
+        Sparepart::create(['kode' => 'SP005', 'nama' => 'Busi NGK Iridium', 'kategori' => 'Kelistrikan', 'stok' => 300, 'harga' => 85000, 'supplier_id' => 3]);
+        Sparepart::create(['kode' => 'SP006', 'nama' => 'Aki 12V 45Ah', 'kategori' => 'Kelistrikan', 'stok' => 50, 'harga' => 850000, 'supplier_id' => 3]);
+        Sparepart::create(['kode' => 'SP007', 'nama' => 'Oli Mesin 10W-40 1L', 'kategori' => 'Oli', 'stok' => 500, 'harga' => 75000, 'supplier_id' => 1]);
+        Sparepart::create(['kode' => 'SP008', 'nama' => 'Bearing Roda Depan', 'kategori' => 'Roda', 'stok' => 80, 'harga' => 180000, 'supplier_id' => 2]);
+        Sparepart::create(['kode' => 'SP009', 'nama' => 'V-Belt Alternator', 'kategori' => 'Mesin', 'stok' => 5, 'harga' => 125000, 'supplier_id' => 3]);
+        Sparepart::create(['kode' => 'SP010', 'nama' => 'Radiator Coolant 1L', 'kategori' => 'Pendingin', 'stok' => 120, 'harga' => 55000, 'supplier_id' => 1]);
+
+        // Depot
+        $depot = Depot::create([
+            'nama' => 'Gudang Pusat Bandung',
+            'alamat' => 'Jl. Soekarno Hatta No. 123, Bandung',
+            'latitude' => -6.9147,
+            'longitude' => 107.6098,
         ]);
 
-        User::create([
-            'name' => 'Staff Gudang',
-            'email' => 'staff@logistik.com',
-            'password' => Hash::make('password'),
-            'role' => 'staff',
-        ]);
-
-        User::create([
-            'name' => 'Budi Driver',
-            'email' => 'driver@logistik.com',
-            'password' => Hash::make('password'),
-            'role' => 'driver',
-        ]);
-
-        // Create sample suppliers
-        $suppliers = [
-            ['nama' => 'PT. Astra Otoparts', 'alamat' => 'Jakarta Utara', 'telepon' => '021-12345678', 'email' => 'supplier@astra.com'],
-            ['nama' => 'CV. Mitra Sparepart', 'alamat' => 'Bandung', 'telepon' => '022-87654321', 'email' => 'info@mitrasparepart.com'],
-            ['nama' => 'UD. Jaya Motor Parts', 'alamat' => 'Surabaya', 'telepon' => '031-11223344', 'email' => 'jaya@motorparts.com'],
+        // Customers (each with single address)
+        $customers = [
+            ['nama' => 'Bengkel Maju Jaya', 'telepon' => '022-1234567', 'email' => 'bengkel.maju@email.com', 'alamat' => 'Jl. Baros No. 45, Cimahi', 'latitude' => -6.8721, 'longitude' => 107.5420],
+            ['nama' => 'Bengkel Sejahtera Motor', 'telepon' => '022-7654321', 'email' => 'sejahtera@motor.com', 'alamat' => 'Jl. Ir. H. Juanda No. 50, Dago, Bandung', 'latitude' => -6.8854, 'longitude' => 107.6129],
+            ['nama' => 'Toko Onderdil Prima', 'telepon' => '022-9998887', 'email' => 'prima@onderdil.com', 'alamat' => 'Jl. Jend. A. Yani No. 100, Cicaheum, Bandung', 'latitude' => -6.9076, 'longitude' => 107.6548],
+            ['nama' => 'CV. Abadi Sparepart', 'telepon' => '022-5556667', 'email' => 'abadi@sparepart.com', 'alamat' => 'Jl. Gedebage No. 20, Bandung', 'latitude' => -6.9340, 'longitude' => 107.6920],
+            ['nama' => 'Bengkel Berkah Jaya', 'telepon' => '022-3334445', 'email' => 'berkah@bengkel.com', 'alamat' => 'Jl. Buah Batu No. 200, Bandung', 'latitude' => -6.9423, 'longitude' => 107.6339],
+            ['nama' => 'Toko Sparepart Murah', 'telepon' => '022-1112223', 'email' => 'murah@sparepart.com', 'alamat' => 'Jl. Kopo No. 150, Bandung', 'latitude' => -6.9475, 'longitude' => 107.5785],
+            ['nama' => 'Bengkel Jaya Motor', 'telepon' => '022-4445556', 'email' => 'jaya@motor.com', 'alamat' => 'Jl. Raya Lembang No. 88, Lembang', 'latitude' => -6.8118, 'longitude' => 107.6178],
+            ['nama' => 'CV. Motor Parts', 'telepon' => '022-6667778', 'email' => 'motor@parts.com', 'alamat' => 'Jl. AH Nasution No. 75, Ujung Berung', 'latitude' => -6.9120, 'longitude' => 107.7010],
         ];
 
-        foreach ($suppliers as $supplier) {
-            Supplier::create($supplier);
+        foreach ($customers as $c) {
+            Customer::create($c);
         }
 
-        // Create sample spareparts (otomotif)
-        $spareparts = [
-            ['kode' => 'SP001', 'nama' => 'Kampas Rem Depan', 'kategori' => 'Rem', 'stok' => 100, 'harga' => 150000, 'supplier_id' => 1],
-            ['kode' => 'SP002', 'nama' => 'Filter Oli', 'kategori' => 'Filter', 'stok' => 200, 'harga' => 45000, 'supplier_id' => 1],
-            ['kode' => 'SP003', 'nama' => 'Busi NGK Iridium', 'kategori' => 'Pengapian', 'stok' => 150, 'harga' => 85000, 'supplier_id' => 2],
-            ['kode' => 'SP004', 'nama' => 'Aki 12V 45Ah', 'kategori' => 'Elektrikal', 'stok' => 50, 'harga' => 850000, 'supplier_id' => 2],
-            ['kode' => 'SP005', 'nama' => 'Timing Belt', 'kategori' => 'Mesin', 'stok' => 30, 'harga' => 350000, 'supplier_id' => 3],
-            ['kode' => 'SP006', 'nama' => 'Shock Absorber', 'kategori' => 'Suspensi', 'stok' => 40, 'harga' => 450000, 'supplier_id' => 3],
-            ['kode' => 'SP007', 'nama' => 'Radiator Cap', 'kategori' => 'Pendingin', 'stok' => 80, 'harga' => 75000, 'supplier_id' => 1],
-            ['kode' => 'SP008', 'nama' => 'Clutch Disc', 'kategori' => 'Kopling', 'stok' => 25, 'harga' => 550000, 'supplier_id' => 2],
-        ];
+        // Routes - Create all connections between depot and customers
+        $allCustomers = Customer::all();
 
-        foreach ($spareparts as $sparepart) {
-            Sparepart::create($sparepart);
-        }
+        // Depot to all customers (and reverse)
+        foreach ($allCustomers as $cust) {
+            $distance = $this->calculateDistance($depot->latitude, $depot->longitude, $cust->latitude, $cust->longitude);
+            $time = round($distance * 3);
 
-        // Create sample locations (depot and customers) - Bandung area
-        $locations = [
-            ['nama' => 'Gudang Pusat', 'alamat' => 'Jl. Soekarno Hatta No. 100, Bandung', 'latitude' => -6.9147, 'longitude' => 107.6098, 'tipe' => 'depot'],
-            ['nama' => 'Bengkel Maju Jaya', 'alamat' => 'Jl. Cihampelas No. 50, Bandung', 'latitude' => -6.8937, 'longitude' => 107.6037, 'tipe' => 'customer'],
-            ['nama' => 'Toko Sparepart ABC', 'alamat' => 'Jl. Asia Afrika No. 25, Bandung', 'latitude' => -6.9214, 'longitude' => 107.6070, 'tipe' => 'customer'],
-            ['nama' => 'Auto Service Center', 'alamat' => 'Jl. Dago No. 75, Bandung', 'latitude' => -6.8853, 'longitude' => 107.6143, 'tipe' => 'customer'],
-            ['nama' => 'Bengkel Bersama', 'alamat' => 'Jl. Pasteur No. 30, Bandung', 'latitude' => -6.8945, 'longitude' => 107.5940, 'tipe' => 'customer'],
-            ['nama' => 'Motor Parts Shop', 'alamat' => 'Jl. Dipatiukur No. 45, Bandung', 'latitude' => -6.8875, 'longitude' => 107.6225, 'tipe' => 'customer'],
-        ];
-
-        foreach ($locations as $location) {
-            Location::create($location);
-        }
-
-        // Create routes between locations (edges for Dijkstra)
-        // Format: [origin_id, destination_id, jarak_km, waktu_tempuh_menit]
-        $routes = [
-            // From Gudang Pusat (1)
-            [1, 2, 5.2, 15],  // Gudang -> Bengkel Maju Jaya
-            [1, 3, 2.1, 8],   // Gudang -> Toko ABC
-            [1, 4, 6.5, 20],  // Gudang -> Auto Service
-            [1, 5, 4.3, 12],  // Gudang -> Bengkel Bersama
-            [1, 6, 7.1, 22],  // Gudang -> Motor Parts Shop
-            
-            // Between customers (bidirectional)
-            [2, 3, 3.5, 10],  // Maju Jaya <-> Toko ABC
-            [3, 2, 3.5, 10],
-            [2, 4, 4.2, 12],  // Maju Jaya <-> Auto Service
-            [4, 2, 4.2, 12],
-            [2, 5, 3.8, 11],  // Maju Jaya <-> Bengkel Bersama
-            [5, 2, 3.8, 11],
-            [3, 4, 5.0, 15],  // Toko ABC <-> Auto Service
-            [4, 3, 5.0, 15],
-            [3, 5, 2.8, 9],   // Toko ABC <-> Bengkel Bersama
-            [5, 3, 2.8, 9],
-            [4, 5, 4.5, 14],  // Auto Service <-> Bengkel Bersama
-            [5, 4, 4.5, 14],
-            [4, 6, 2.3, 7],   // Auto Service <-> Motor Parts
-            [6, 4, 2.3, 7],
-            [5, 6, 5.8, 18],  // Bengkel Bersama <-> Motor Parts
-            [6, 5, 5.8, 18],
-            [2, 6, 5.5, 16],  // Maju Jaya <-> Motor Parts
-            [6, 2, 5.5, 16],
-            [3, 6, 4.8, 14],  // Toko ABC <-> Motor Parts
-            [6, 3, 4.8, 14],
-            
-            // Back to depot
-            [2, 1, 5.2, 15],
-            [3, 1, 2.1, 8],
-            [4, 1, 6.5, 20],
-            [5, 1, 4.3, 12],
-            [6, 1, 7.1, 22],
-        ];
-
-        foreach ($routes as $route) {
             Route::create([
-                'origin_id' => $route[0],
-                'destination_id' => $route[1],
-                'jarak_km' => $route[2],
-                'waktu_tempuh_menit' => $route[3],
+                'origin_type' => 'depot', 'origin_id' => $depot->id,
+                'destination_type' => 'customer', 'destination_id' => $cust->id,
+                'jarak_km' => $distance, 'waktu_tempuh_menit' => $time,
+            ]);
+            Route::create([
+                'origin_type' => 'customer', 'origin_id' => $cust->id,
+                'destination_type' => 'depot', 'destination_id' => $depot->id,
+                'jarak_km' => $distance, 'waktu_tempuh_menit' => $time,
             ]);
         }
+
+        // Customer to customer
+        foreach ($allCustomers as $from) {
+            foreach ($allCustomers as $to) {
+                if ($from->id !== $to->id) {
+                    $distance = $this->calculateDistance($from->latitude, $from->longitude, $to->latitude, $to->longitude);
+                    $time = round($distance * 3);
+                    Route::create([
+                        'origin_type' => 'customer', 'origin_id' => $from->id,
+                        'destination_type' => 'customer', 'destination_id' => $to->id,
+                        'jarak_km' => $distance, 'waktu_tempuh_menit' => $time,
+                    ]);
+                }
+            }
+        }
+    }
+
+    private function calculateDistance($lat1, $lon1, $lat2, $lon2): float
+    {
+        $earthRadius = 6371;
+        $latDiff = deg2rad($lat2 - $lat1);
+        $lonDiff = deg2rad($lon2 - $lon1);
+        $a = sin($latDiff / 2) * sin($latDiff / 2) + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($lonDiff / 2) * sin($lonDiff / 2);
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+        return round($earthRadius * $c, 2);
     }
 }

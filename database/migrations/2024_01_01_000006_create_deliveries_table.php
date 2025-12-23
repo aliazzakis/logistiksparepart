@@ -12,13 +12,13 @@ return new class extends Migration
             $table->id();
             $table->string('kode', 50)->unique();
             $table->date('tanggal');
-            $table->foreignId('origin_id')->constrained('locations')->onDelete('cascade');
-            $table->foreignId('destination_id')->constrained('locations')->onDelete('cascade');
+            $table->foreignId('depot_id')->constrained('depots')->onDelete('cascade');
             $table->foreignId('driver_id')->nullable()->constrained('users')->onDelete('set null');
             $table->enum('status', ['pending', 'in_progress', 'delivered', 'cancelled'])->default('pending');
             $table->text('catatan')->nullable();
-            $table->decimal('total_jarak', 8, 2)->nullable(); // Hasil kalkulasi Dijkstra
-            $table->integer('estimasi_waktu')->nullable(); // Hasil kalkulasi Dijkstra dalam menit
+            $table->json('optimal_route')->nullable();
+            $table->decimal('total_jarak', 8, 2)->nullable();
+            $table->integer('estimasi_waktu')->nullable();
             $table->timestamps();
         });
     }
