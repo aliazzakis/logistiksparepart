@@ -59,6 +59,30 @@ class DeliveryController extends Controller
             'items.*.qty' => 'required|integer|min:1',
         ]);
 
+        // Validasi stok untuk setiap sparepart
+        $itemsBySparepart = collect($validated['items'])->groupBy('sparepart_id');
+        $stockErrors = [];
+        
+        foreach ($itemsBySparepart as $sparepartId => $items) {
+            $totalQty = $items->sum('qty');
+            $sparepart = Sparepart::find($sparepartId);
+            
+            if (!$sparepart) {
+                $stockErrors[] = "Sparepart dengan ID {$sparepartId} tidak ditemukan.";
+                continue;
+            }
+            
+            if ($sparepart->stok <= 0) {
+                $stockErrors[] = "Stok {$sparepart->nama} sudah habis. Tidak dapat membuat pesanan.";
+            } elseif ($totalQty > $sparepart->stok) {
+                $stockErrors[] = "Stok {$sparepart->nama} tidak mencukupi. Diminta: {$totalQty}, Tersedia: {$sparepart->stok}.";
+            }
+        }
+        
+        if (!empty($stockErrors)) {
+            return back()->withInput()->withErrors(['stock' => $stockErrors]);
+        }
+
         // Get unique customers
         $customerIds = collect($validated['items'])->pluck('customer_id')->unique()->values()->toArray();
 

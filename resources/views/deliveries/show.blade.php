@@ -51,27 +51,61 @@
 </div>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+<style>
+    .leaflet-routing-container { display: none !important; }
+</style>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const coords = @json($routeResult['coordinates']);
     if (coords.length === 0) return;
+    
     const map = L.map('map').setView([coords[0].lat, coords[0].lng], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-    const latlngs = [];
+    
+    // Add markers for each location
+    const waypoints = [];
     coords.forEach((c, i) => {
         if (!c.lat || !c.lng) return;
         const isDepot = (i === 0 || i === coords.length - 1);
         const icon = L.divIcon({
             className: 'custom-marker',
-            html: `<div style="background: ${isDepot ? '#06b6d4' : '#10b981'}; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">${i === 0 ? '🏭' : (i === coords.length - 1 ? '🏁' : i)}</div>`,
+            html: `<div style="background: ${isDepot ? '#06b6d4' : '#10b981'}; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 1000;">${i === 0 ? '🏭' : (i === coords.length - 1 ? '🏁' : i)}</div>`,
             iconSize: [30, 30], iconAnchor: [15, 15],
         });
-        L.marker([c.lat, c.lng], {icon}).addTo(map).bindPopup(`<b>${c.name}</b><br>${c.address || ''}`);
-        latlngs.push([c.lat, c.lng]);
+        L.marker([c.lat, c.lng], {icon, zIndexOffset: 1000}).addTo(map).bindPopup(`<b>${c.name}</b><br>${c.address || ''}`);
+        waypoints.push(L.latLng(c.lat, c.lng));
     });
-    L.polyline(latlngs, {color: '#8b5cf6', weight: 4, opacity: 0.8}).addTo(map);
-    map.fitBounds(L.polyline(latlngs).getBounds(), {padding: [50, 50]});
+    
+    // Create routing control with OSRM for actual road routes
+    L.Routing.control({
+        waypoints: waypoints,
+        router: L.Routing.osrmv1({
+            serviceUrl: 'https://router.project-osrm.org/route/v1'
+        }),
+        lineOptions: {
+            styles: [
+                {color: '#8b5cf6', weight: 6, opacity: 0.8},
+                {color: '#c4b5fd', weight: 2, opacity: 1}
+            ],
+            extendToWaypoints: true,
+            missingRouteTolerance: 0
+        },
+        createMarker: function() { return null; }, // Don't create default markers
+        addWaypoints: false,
+        draggableWaypoints: false,
+        fitSelectedRoutes: true,
+        showAlternatives: false
+    }).addTo(map);
+    
+    // Fit bounds after a short delay to allow routing to complete
+    setTimeout(() => {
+        if (waypoints.length > 1) {
+            map.fitBounds(L.latLngBounds(waypoints), {padding: [50, 50]});
+        }
+    }, 500);
 });
 </script>
 @endif
